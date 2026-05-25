@@ -21,7 +21,7 @@
 // Buttons use INPUT_PULLDOWN.
 // One side of each button goes to the pin,
 // the other side goes to 3V3.
-#define BUTTON_GREEN_PIN D12   // Increase bet
+#define BUTTON_GREEN_PIN D4   // Increase bet
 #define BUTTON_RED_PIN   D13   // Decrease bet
 #define BUTTON_BLUE_PIN  D14   // Spin / Stop columns
 

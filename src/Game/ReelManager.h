@@ -5,6 +5,7 @@
 
 #include "../../Types.h"
 #include "../../config/MatrixConfig.h"
+#include "../../config/GameConfig.h" 
 
 class ReelManager {
 public:
@@ -15,6 +16,7 @@ public:
   void startSpin();
   void update();
   void stopNextColumn();
+  void setWeights(int red, int green, int blue);
 
   bool isSpinning() const;
   bool isFinished() const;
@@ -30,6 +32,10 @@ private:
 
   bool _columnStopped[SLOT_COLUMN_COUNT];
   bool _spinning;
+  
+  int _probRed = PROB_RED;
+  int _probGreen = PROB_GREEN;
+  int _probBlue = PROB_BLUE;
 
   uint8_t _stoppedColumnCount;
   unsigned long _lastSpinUpdateTime;

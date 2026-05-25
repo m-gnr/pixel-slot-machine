@@ -16,6 +16,9 @@
 #include "../Game/ReelManager.h"
 #include "../Game/RewardSystem.h"
 
+#include "../Effects/SoundManager.h"
+#include "../Network/WebManager.h"
+
 class SlotMachine {
 public:
   SlotMachine();
@@ -57,6 +60,8 @@ private:
   LcdDisplay _lcd;
   ReelManager _reels;
   RewardSystem _rewardSystem;
+  SoundManager _soundManager;
+  WebManager _webManager;
 
   int _bank;
   int _bet;

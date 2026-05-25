@@ -72,6 +72,12 @@ void ReelManager::stopNextColumn() {
   }
 }
 
+void ReelManager::setWeights(int red, int green, int blue) {
+    _probRed = red;
+    _probGreen = green;
+    _probBlue = blue;
+}
+
 bool ReelManager::isSpinning() const {
   return _spinning;
 }
@@ -95,29 +101,14 @@ SlotColor ReelManager::getGridColor(uint8_t row, uint8_t col) const {
 SlotColor ReelManager::getRandomColor() const {
   int randomValue = random(100);
 
-  if (randomValue < PROB_RED) {
-    return SlotColor::RED;
-  }
-
-  randomValue -= PROB_RED;
-
-  if (randomValue < PROB_GREEN) {
-    return SlotColor::GREEN;
-  }
-
-  randomValue -= PROB_GREEN;
-
-  if (randomValue < PROB_BLUE) {
-    return SlotColor::BLUE;
-  }
-
-  randomValue -= PROB_BLUE;
-
-  if (randomValue < PROB_YELLOW) {
-    return SlotColor::YELLOW;
-  }
-
-  return SlotColor::PURPLE;
+    if (randomValue < _probRed) return SlotColor::RED;
+    randomValue -= _probRed;
+    if (randomValue < _probGreen) return SlotColor::GREEN;
+    randomValue -= _probGreen;
+    if (randomValue < _probBlue) return SlotColor::BLUE;
+    randomValue -= _probBlue;
+    if (randomValue < PROB_YELLOW) return SlotColor::YELLOW;
+    return SlotColor::PURPLE;
 }
 
 const SlotColor (*ReelManager::getGrid() const)[SLOT_COLUMN_COUNT] {

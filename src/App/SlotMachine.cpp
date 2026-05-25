@@ -12,26 +12,56 @@ SlotMachine::SlotMachine()
     _bank(START_BANK),
     _bet(MIN_BET),
     _nextVictoryMilestone(VICTORY_MILESTONE_AMOUNT),
-    _stateStartTime(0) {}
+    _stateStartTime(0),
+    _soundManager(BUZZER_PIN) {}
 
 void SlotMachine::begin() {
-#if DEBUG_REWARD_LOGS
   Serial.begin(115200);
-#endif
 
-  randomSeed(analogRead(0));
+  randomSeed(esp_random());
 
   _buttons.begin();
   _matrix.begin();
   _buzzer.init();
   _lcd.begin();
   _reels.begin();
-
+  _webManager.init();
+  
   resetGame();
 }
 
 void SlotMachine::update() {
   _buttons.update();
+  _soundManager.update();
+  _webManager.update();
+
+  // MÜZİK KOMUTU
+  if (_webManager.hasNewMusic()) {
+      String action = _webManager.getMusicCommand();
+      if (action == "spin")  _soundManager.playSpinMusic();
+      else if (action == "win")  _soundManager.playGameWonMusic();
+      else if (action == "lose") _soundManager.playGameOverMusic();
+  }
+
+  // AYARLAR
+  if (_webManager.hasSettingsChanged()) {
+      int r = _webManager.getProbRed();
+      int g = _webManager.getProbGreen();
+      int b = _webManager.getProbBlue();
+      _reels.setWeights(r, g, b);
+        
+      Serial.printf("Yeni Ayarlar -> Kırmızı: %d, Yeşil: %d, Mavi: %d\n", r, g, b);
+  }
+  
+  // YAZI KOMUTU
+  if (_webManager.hasNewText()) {
+      String text = _webManager.getNewText();
+      text.toUpperCase();
+      _matrix.startScrollText(text, 0xFFFFFF); // beyaz renk
+  }
+
+  // Matrix scroll güncelle (her zaman çalışsın)
+  _matrix.updateScroll();
 
   if (_buttons.isResetComboPressed()) {
     handleResetCombo();
@@ -148,6 +178,11 @@ void SlotMachine::handleIdle(ButtonType button) {
 }
 
 void SlotMachine::handleSpinning(ButtonType button) {
+  // Çakışmayı önlemek
+  if (_matrix.isScrolling()) {
+      _matrix.stopScroll();
+  }
+  
   _reels.update();
   renderReels();
 
