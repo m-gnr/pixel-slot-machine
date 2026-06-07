@@ -10,6 +10,7 @@
 #include "../Hardware/Buzzer.h"
 #include "../Hardware/LedMatrix.h"
 #include "../Hardware/LcdDisplay.h"
+#include "../Hardware/Potentiometer.h"
 
 #include "../Effects/LedEffects.h"
 
@@ -41,6 +42,7 @@ private:
 
   void renderReels();
   void updateLcdForState();
+  void updateBuzzerVolumeFromPotentiometer();
   void clampBetToBank();
   bool updateVictoryMilestone();
 
@@ -54,6 +56,7 @@ private:
   GameState _state;
 
   ButtonManager _buttons;
+  Potentiometer _volumePotentiometer;
   LedMatrix _matrix;
   Buzzer _buzzer;
   LedEffects _effects;

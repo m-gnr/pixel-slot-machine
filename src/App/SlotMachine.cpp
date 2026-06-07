@@ -7,6 +7,7 @@
 
 SlotMachine::SlotMachine()
   : _state(GameState::IDLE),
+    _volumePotentiometer(POTENTIOMETER_PIN),
     _buzzer(BUZZER_PIN),
     _effects(_matrix),
     _bank(START_BANK),
@@ -21,6 +22,7 @@ void SlotMachine::begin() {
   randomSeed(esp_random());
 
   _buttons.begin();
+  _volumePotentiometer.begin();
   _matrix.begin();
   _buzzer.init();
   _lcd.begin();
@@ -32,6 +34,7 @@ void SlotMachine::begin() {
 
 void SlotMachine::update() {
   _buttons.update();
+  updateBuzzerVolumeFromPotentiometer();
   _soundManager.update();
   _webManager.update();
 
@@ -342,6 +345,14 @@ void SlotMachine::updateLcdForState() {
       _lcd.showGameComplete();
       break;
   }
+}
+
+void SlotMachine::updateBuzzerVolumeFromPotentiometer() {
+  _volumePotentiometer.update();
+
+  uint8_t volumePercent = _volumePotentiometer.getLevelPercent();
+  _buzzer.setVolumePercent(volumePercent);
+  _soundManager.setVolumePercent(volumePercent);
 }
 
 void SlotMachine::clampBetToBank() {

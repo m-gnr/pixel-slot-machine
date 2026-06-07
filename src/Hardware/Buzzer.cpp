@@ -13,7 +13,8 @@ Buzzer::Buzzer(uint8_t pin, uint8_t channel)
     _playing(false),
     _resting(false),
     _looping(false),
-    _spinLoopActive(false) {
+    _spinLoopActive(false),
+    _volumePercent(100) {
 }
 
 void Buzzer::init() {
@@ -52,15 +53,49 @@ void Buzzer::update() {
     return;
   }
 
-  if (now - _noteStartTime >= _durations[_noteIndex]) {
+  if (now - _noteStartTime >= getAdjustedDuration(_durations[_noteIndex])) {
     stopTone();
     _resting = true;
     _noteStartTime = now;
   }
 }
 
+void Buzzer::setVolumePercent(uint8_t volumePercent) {
+  _volumePercent = constrain(volumePercent, 0, 100);
+
+  if (isMuted()) {
+    stopTone();
+  }
+}
+
+uint8_t Buzzer::getVolumePercent() const {
+  return _volumePercent;
+}
+
+bool Buzzer::isMuted() const {
+  return _volumePercent <= BUZZER_VOLUME_OFF_THRESHOLD_PERCENT;
+}
+
+bool Buzzer::isReducedVolume() const {
+  return _volumePercent > BUZZER_VOLUME_OFF_THRESHOLD_PERCENT &&
+         _volumePercent < BUZZER_VOLUME_REDUCED_THRESHOLD_PERCENT;
+}
+
+unsigned long Buzzer::getAdjustedDuration(unsigned long duration) const {
+  if (!isReducedVolume()) {
+    return duration;
+  }
+
+  unsigned long adjustedDuration = duration / BUZZER_REDUCED_DURATION_DIVISOR;
+  return adjustedDuration > 0 ? adjustedDuration : 1;
+}
+
+bool Buzzer::shouldPlayNote(uint16_t noteIndex) const {
+  return !isReducedVolume() || noteIndex % 2 == 0;
+}
+
 void Buzzer::playTone(unsigned int frequency) {
-  if (frequency == SOUND_REST) {
+  if (frequency == SOUND_REST || isMuted()) {
     stopTone();
     return;
   }
@@ -173,5 +208,11 @@ void Buzzer::startSpinLoopMelody() {
 
 void Buzzer::startCurrentNote() {
   _noteStartTime = millis();
+
+  if (!shouldPlayNote(_noteIndex)) {
+    stopTone();
+    return;
+  }
+
   playTone(_notes[_noteIndex]);
 }

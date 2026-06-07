@@ -7,6 +7,20 @@
 #define BUZZER_NOTE_GAP_MS 20
 
 // =====================
+// POTENTIOMETER VOLUME CONTROL
+// =====================
+#define POTENTIOMETER_ADC_RESOLUTION_BITS 12
+#define POTENTIOMETER_ADC_MAX 4095
+#define POTENTIOMETER_READ_INTERVAL_MS 50
+#define POTENTIOMETER_SMOOTHING_FACTOR 4
+
+// Passive buzzers do not provide true analog volume control with tone().
+// The potentiometer maps 0-4095 to 0-100%, then selects muted/reduced/full sound.
+#define BUZZER_VOLUME_OFF_THRESHOLD_PERCENT 8
+#define BUZZER_VOLUME_REDUCED_THRESHOLD_PERCENT 55
+#define BUZZER_REDUCED_DURATION_DIVISOR 2
+
+// =====================
 // SHORT MELODIES
 // =====================
 #define SOUND_REST 0

@@ -10,6 +10,13 @@ public:
   void init();
   void update();
 
+  void setVolumePercent(uint8_t volumePercent);
+  uint8_t getVolumePercent() const;
+  bool isMuted() const;
+  bool isReducedVolume() const;
+  unsigned long getAdjustedDuration(unsigned long duration) const;
+  bool shouldPlayNote(uint16_t noteIndex) const;
+
   void playTone(unsigned int frequency);
   void stopTone();
   void stopMelody();
@@ -47,6 +54,7 @@ private:
   bool _resting;
   bool _looping;
   bool _spinLoopActive;
+  uint8_t _volumePercent;
 };
 
 #endif

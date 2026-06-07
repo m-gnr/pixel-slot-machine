@@ -25,6 +25,7 @@ private:
 public:
     SoundManager(uint8_t pin, uint8_t channel = 0);
     void init();
+    void setVolumePercent(uint8_t volumePercent);
     
     void update(); // ANA DÖNGÜDE SÜREKLİ ÇAĞRILACAK
 

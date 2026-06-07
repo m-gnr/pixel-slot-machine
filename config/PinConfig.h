@@ -17,6 +17,10 @@
 // Buzzer (Pasif)
 #define BUZZER_PIN D9
 
+// Analog volume control potentiometer
+// Connect the middle pin to A0, outer pins to 3V3 and GND.
+#define POTENTIOMETER_PIN A0
+
 // Physical Buttons
 // Buttons use INPUT_PULLDOWN.
 // One side of each button goes to the pin,

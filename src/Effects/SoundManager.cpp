@@ -1,10 +1,25 @@
 #include "SoundManager.h"
 
+#include "../../config/SoundConfig.h"
+
 SoundManager::SoundManager(uint8_t pin, uint8_t channel) 
-  : buzzer(pin, channel), _isPlaying(false), _isResting(false) {}
+  : buzzer(pin, channel),
+    _currentNotes(nullptr),
+    _currentDurations(nullptr),
+    _melodyLength(0),
+    _currentNoteIndex(0),
+    _noteStartTime(0),
+    _currentNoteDuration(0),
+    _isPlaying(false),
+    _isResting(false),
+    _isLooping(false) {}
 
 void SoundManager::init() {
     buzzer.init();
+}
+
+void SoundManager::setVolumePercent(uint8_t volumePercent) {
+    buzzer.setVolumePercent(volumePercent);
 }
 
 void SoundManager::startMelody(const int* notes, const int* durations, int length, bool loop) {
@@ -17,8 +32,13 @@ void SoundManager::startMelody(const int* notes, const int* durations, int lengt
     _isResting = false;
     _noteStartTime = millis();
     
-    _currentNoteDuration = 1000 / _currentDurations[0];
-    buzzer.playTone(_currentNotes[0]);
+    _currentNoteDuration = buzzer.getAdjustedDuration(1000 / _currentDurations[0]);
+
+    if (buzzer.shouldPlayNote(_currentNoteIndex)) {
+        buzzer.playTone(_currentNotes[0]);
+    } else {
+        buzzer.stopTone();
+    }
 }
 
 void SoundManager::update() {
@@ -45,8 +65,13 @@ void SoundManager::update() {
 
             // Sıradaki notaya geç
             _noteStartTime = currentTime;
-            _currentNoteDuration = 1000 / _currentDurations[_currentNoteIndex];
-            buzzer.playTone(_currentNotes[_currentNoteIndex]);
+            _currentNoteDuration = buzzer.getAdjustedDuration(1000 / _currentDurations[_currentNoteIndex]);
+
+            if (buzzer.shouldPlayNote(_currentNoteIndex)) {
+                buzzer.playTone(_currentNotes[_currentNoteIndex]);
+            } else {
+                buzzer.stopTone();
+            }
         }
     } else {
         // Çalan notanın süresi doldu mu?
